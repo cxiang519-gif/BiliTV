@@ -9,6 +9,10 @@
 
 > 非官方项目，与哔哩哔哩无关，详见 NOTICE.md。
 
+**下载**：到 [Releases](https://github.com/cxiang519-gif/BiliTV/releases)
+下载打包好的应用（macOS 14+、Apple Silicon），解压拖进「应用程序」即可，
+首次打开需右键「打开」放行一次；也可以按下方说明从源码构建。
+
 ![详情页实拍：背景自动播放预览，大标题与胶囊按钮](docs/images/shot-detail.jpg)
 
 ## 使用体验
