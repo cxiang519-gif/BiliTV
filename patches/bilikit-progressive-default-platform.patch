@@ -1,0 +1,40 @@
+diff --git a/Packages/BiliKit/Sources/BiliKit/API.swift b/Packages/BiliKit/Sources/BiliKit/API.swift
+index 69283a1..66bcb9f 100644
+--- a/Packages/BiliKit/Sources/BiliKit/API.swift
++++ b/Packages/BiliKit/Sources/BiliKit/API.swift
+@@ -248,12 +248,34 @@ public enum API {
+                                       "platform": "html5", "high_quality": "1"],
+                                      sign: .wbi)["data"]
+         guard let url = URL(string: d["durl"][0]["url"].stringValue) else { throw BiliError.invalidResponse }
++        let segments = d["durl"].array.compactMap { URL(string: $0["url"].stringValue) }
+         let quality = d["quality"].intValue
+         let qualities = d["accept_quality"].array.map(\.intValue)
+         let names = d["accept_description"].array.map(\.stringValue)
+         let name = qualities.firstIndex(of: quality).flatMap { names.indices.contains($0) ? names[$0] : nil } ?? "\(quality)"
+         return ProgressiveStream(url: url, quality: quality, qualityName: name,
+                                  lastPlayTime: Double(d["last_play_time"].intValue) / 1000,
+-                                 isPreview: d["is_preview"].bool)
++                                 isPreview: d["is_preview"].bool,
++                                 segments: segments.isEmpty ? [url] : segments)
++    }
++
++    /// progressiveStream without the html5 platform tag:
++    /// some videos answer that variant with -404 even
++    /// though a plain request returns their durl fine.
++    public static func progressiveStreamDefaultPlatform(bvid: String, cid: Int) async throws -> ProgressiveStream {
++        let d = try await client.get("https://api.bilibili.com/x/player/wbi/playurl",
++                                     ["bvid": bvid, "cid": String(cid), "qn": "80", "fnval": "1", "fnver": "0",
++                                      "high_quality": "1"],
++                                     sign: .wbi)["data"]
++        guard let url = URL(string: d["durl"][0]["url"].stringValue) else { throw BiliError.invalidResponse }
++        let segments = d["durl"].array.compactMap { URL(string: $0["url"].stringValue) }
++        let quality = d["quality"].intValue
++        let qualities = d["accept_quality"].array.map(\.intValue)
++        let names = d["accept_description"].array.map(\.stringValue)
++        let name = qualities.firstIndex(of: quality).flatMap { names.indices.contains($0) ? names[$0] : nil } ?? "\(quality)"
++        return ProgressiveStream(url: url, quality: quality, qualityName: name,
++                                 lastPlayTime: Double(d["last_play_time"].intValue) / 1000,
++                                 isPreview: d["is_preview"].bool,
++                                 segments: segments.isEmpty ? [url] : segments)
+     }
+ }

@@ -1,0 +1,13 @@
+diff --git a/Packages/BiliKit/Sources/BiliKit/Models.swift b/Packages/BiliKit/Sources/BiliKit/Models.swift
+index 1832759..e0bcce3 100644
+--- a/Packages/BiliKit/Sources/BiliKit/Models.swift
++++ b/Packages/BiliKit/Sources/BiliKit/Models.swift
+@@ -141,6 +141,8 @@ public struct ProgressiveStream: Sendable {
+     public var lastPlayTime: Double
+     /// True when the server only grants a preview (e.g. unpaid 充电专属 or paid content).
+     public var isPreview: Bool
++    /// All durl segment URLs in playback order (BiliTV local patch).
++    public var segments: [URL] = []
+ }
+ 
+ public enum QRLoginState: Sendable {
